@@ -1,0 +1,6 @@
+# Image processing
+Pillow>=10.0
+# Video processing - includes its own ffmpeg binary for macOS and Windows
+imageio-ffmpeg>=0.5
+# Optional: read iPhone .heic/.heif photos (uncomment to install)
+# pillow-heif>=0.16
