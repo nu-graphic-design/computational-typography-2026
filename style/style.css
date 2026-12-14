@@ -70,6 +70,24 @@ footer {
     background: #fff;
     border: 2px solid #6b6b6b;
     border-radius: 16px;
+    overflow: hidden; /* clip the image to the rounded corners */
+}
+
+.tiles .thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* for thumbnails that would lose their edges when cropped */
+.tiles .thumb img.fit-whole {
+    object-fit: contain;
+}
+
+/* zooms in slightly to hide a border that is part of the image file */
+.tiles .thumb img.trim-border {
+    transform: scale(1.06);
 }
 
 .tiles .name {
