@@ -2,6 +2,9 @@
 
 This is a repository of student type design from ARTG 3470 FA26 Computational Typography. 
 
+[Class website](https://nu-graphic-design.github.io/computational-typography-2026/index.html)
+
+
 | Font        | Designer                 |
 | ----------- | ------------------------ |
 | CMDY        | Bolin Wen                |
