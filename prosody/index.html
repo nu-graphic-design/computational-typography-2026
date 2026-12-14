@@ -23,8 +23,24 @@
       crossorigin
     />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../style/header.css" />
+    <link rel="stylesheet" href="../style/footer.css" />
   </head>
   <body>
+    <header class="site-header">
+        <div class="home-header">
+            <a class="site-title" href="../index.html">Comp Type Studio</a>
+
+            <nav class="header-nav">
+                <a class="pill" href="../index.html">Typefaces</a>
+                <a class="pill" href="../index.html">Licensing</a>
+            </nav>
+        </div>
+    </header>
+
     <!-- HERO -->
     <header class="hero" id="hero">
       <div class="hero-staff" aria-hidden="true"></div>
@@ -317,5 +333,6 @@
     <script src="js/main.js"></script>
     <script src="js/glyph-outlines.js"></script>
     <script src="js/features.js"></script>
+    <script src="../js/header.js"></script>
   </body>
 </html>

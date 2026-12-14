@@ -1,5 +1,13 @@
-header  {
-    background-color: #f8f9fa;
+@import url("header.css");
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Hanken Grotesk", sans-serif;
+    padding-top: 92px; /* offset for the fixed header */
 }
 
 section {
@@ -8,4 +16,85 @@ section {
 
 footer {
     background-color: #f8f9fa;
+}
+
+.description {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 40px;
+    padding: 60px 120px;
+}
+
+.description h2 {
+    margin: 0 0 16px;
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.description .meta {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.description-body {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.45;
+}
+
+.typefaces {
+    padding: 40px 120px 80px;
+}
+
+.tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+}
+
+.tiles a {
+    display: block;
+    color: #181818;
+    text-decoration: none;
+}
+
+.tiles .thumb {
+    display: block;
+    aspect-ratio: 4 / 3;
+    background: #fff;
+    border: 2px solid #6b6b6b;
+    border-radius: 16px;
+}
+
+.tiles .name {
+    display: block;
+    margin-top: 8px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+@media (max-width: 900px) {
+    .description {
+        grid-template-columns: 1fr;
+        padding: 40px 16px;
+    }
+
+    .typefaces {
+        padding: 24px 16px 48px;
+    }
+
+    .tiles {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .tiles {
+        grid-template-columns: 1fr;
+    }
 }
