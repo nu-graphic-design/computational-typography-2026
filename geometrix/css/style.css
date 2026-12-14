@@ -11,7 +11,7 @@
 }
 
 body {
-    margin: 3rem 0 0 0;
+    margin: 72px 0 0 0; /* clears the fixed site header */
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: var(--color-page-text);
     background: var(--color-page-background); /* page color*/

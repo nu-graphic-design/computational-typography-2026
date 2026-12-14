@@ -8,7 +8,7 @@
 body {
     margin: 0;
     font-family: "Hanken Grotesk", sans-serif;
-    padding-top: 92px; /* offset for the fixed header */
+    padding-top: 72px; /* offset for the fixed header */
 }
 
 section {

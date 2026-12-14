@@ -72,7 +72,7 @@ body > .site-header { position: relative; transform: none; }
 
 /* ---------- hero: the word in outline view ---------- */
 .hero {
-    min-height: calc(100svh - 60px - 3rem); /* less the site header and menu bar */
+    min-height: calc(100svh - 72px - 3rem); /* less the site header and menu bar */
     display: grid;
     grid-template-rows: 1fr auto;
     padding: 0 var(--gutter);
