@@ -1,0 +1,27 @@
+.footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 24px 120px;
+  background-color: black;
+}
+
+.footer div {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+}
+
+.footer p {
+  margin: 0;
+  color: white;
+}
+
+@media (max-width: 700px) {
+  .footer {
+    padding: 16px;
+  }
+}
