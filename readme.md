@@ -7,6 +7,7 @@ This is a repository of student type design from ARTG 3470 FA26 Computational Ty
 
 | Font        | Designer                 |
 | ----------- | ------------------------ |
+| Blade       | Shaoquan Chen            |
 | CMDY        | Bolin Wen                |
 | Flow Type   | Neil Hadap               |
 | Geometrix   | Sophia Balda             |

@@ -1,4 +1,6 @@
-/* Shared site header: fixed, hides on scroll down, returns on scroll up */
+/* Shared site header: fixed, hides on scroll down, returns on scroll up.
+   Every rule is scoped under .site-header (and uses explicit values) so the
+   per-page stylesheets (e.g. "header a:link", "a:hover", "nav a") can't leak in. */
 .site-header {
     box-sizing: border-box;
     position: fixed;
@@ -6,11 +8,17 @@
     left: 0;
     right: 0;
     z-index: 1000;
+    width: auto;
     max-width: none;
     margin: 0;
     padding: 0;
     font-family: "Hanken Grotesk", sans-serif;
-    line-height: normal;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: left;
+    background: none;
+    border: 0;
     transition: transform 0.3s ease;
 }
 
@@ -22,10 +30,10 @@
     transform: translateY(-100%);
 }
 
-.home-header {
+.site-header .home-header {
     display: flex;
     padding: 0 120px;
-    min-height: 60px;
+    min-height: 92px;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
@@ -35,16 +43,26 @@
     box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.25), 0 4px 10px 0 rgba(0, 0, 0, 0.15);
 }
 
-/* ".site-header a.x" outranks the "header a:link" rules in the specimen stylesheets */
-.site-header a.site-title,
-.site-header a.pill {
+/* reset anything page stylesheets put on header links */
+.site-header a,
+.site-header a:link,
+.site-header a:visited,
+.site-header a:hover,
+.site-header a:active {
+    margin: 0;
     border: 0;
+    box-shadow: none;
     text-decoration: none;
+    text-transform: none;
+    letter-spacing: normal;
+    background: none;
 }
 
-.site-header a.site-title {
+.site-header a.site-title,
+.site-header a.site-title:link,
+.site-header a.site-title:visited,
+.site-header a.site-title:hover {
     padding: 0;
-    background: none;
     color: #fff;
     font-size: 20px;
     font-weight: 700;
@@ -52,13 +70,20 @@
 
 .site-header .header-nav {
     position: static;
-    width: auto;
-    background: none;
     display: flex;
     gap: 22px;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
 }
 
-.site-header a.pill {
+.site-header a.pill,
+.site-header a.pill:link,
+.site-header a.pill:visited,
+.site-header a.pill:hover {
     background: #fff;
     color: #181818;
     font-size: 16px;
@@ -69,7 +94,7 @@
 }
 
 @media (max-width: 700px) {
-    .home-header {
+    .site-header .home-header {
         padding: 16px;
         flex-wrap: wrap;
     }
@@ -77,4 +102,76 @@
 
 @media (prefers-reduced-motion: reduce) {
     .site-header { transition: none; }
+}
+
+/* Typefaces dropdown */
+.site-header .dropdown {
+    position: relative;
+    margin: 0;
+    padding: 0;
+}
+
+.site-header .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    min-width: 200px;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    background: #fff;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+}
+
+/* bridges the gap so the menu doesn't close while moving the mouse down to it */
+.site-header .dropdown-menu::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -8px;
+    height: 8px;
+}
+
+.site-header .dropdown:hover .dropdown-menu,
+.site-header .dropdown:focus-within .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.site-header .dropdown-menu li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: none;
+    border: 0;
+}
+
+.site-header .dropdown-menu a,
+.site-header .dropdown-menu a:link,
+.site-header .dropdown-menu a:visited {
+    display: block;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: #181818;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.site-header .dropdown-menu a:hover,
+.site-header .dropdown-menu a:focus-visible {
+    background: #f0efea;
+    color: #181818;
 }

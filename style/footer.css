@@ -25,3 +25,13 @@
     padding: 16px;
   }
 }
+
+.pill {
+    background: #fff;
+    color: #181818;
+    font-size: 16px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 999px;
+    line-height: 1.2;
+}
