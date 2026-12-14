@@ -1,0 +1,122 @@
+/* Voice Type control panel: white page, big type, small grey mono controls */
+:root {
+  --bg: #fff;
+  --ink: #000;
+  --ui: #2a2a2a;
+  --muted: #a3a3a3;
+  --line: #d6d6d6;
+  --mono: "PP Lettra Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ui); }
+body { display: flex; flex-direction: column; font: 10px/1.4 var(--mono); letter-spacing: .08em; }
+
+#stage { flex: 1; min-height: 0; position: relative; }
+#type { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+#panel { padding: 8px 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.row { display: flex; align-items: flex-start; justify-content: center; gap: 28px; flex-wrap: wrap; width: 100%; max-width: 1100px; }
+
+/* text field, like the video: centered, letterspaced, a hairline under it */
+#text {
+  width: 300px; resize: none; border: 0; border-bottom: 1px solid var(--muted); outline: 0;
+  font: 12px/1.7 var(--mono); letter-spacing: .18em; text-align: center; color: var(--ui);
+  background: transparent; padding: 0 0 10px;
+}
+.side { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+.listen { display: flex; gap: 14px; }
+.meters { display: flex; gap: 14px; color: var(--muted); }
+.meters b { font-weight: normal; color: var(--ui); display: inline-block; min-width: 4.5em; }
+
+button { font: inherit; letter-spacing: inherit; color: var(--ui); background: none; cursor: pointer; }
+button.link { border: 0; padding: 0; text-align: left; }
+button.link:hover, button.link.on { text-decoration: underline; text-underline-offset: 3px; }
+button.box { border: 1px solid #bdbdbd; padding: 6px 10px; }
+button.box:hover { border-color: var(--ui); }
+#listen.on::before { content: "● "; color: #000; }
+
+/* axes */
+.axis { width: 230px; display: flex; flex-direction: column; gap: 6px; }
+.axis-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 2px; border-bottom: 1px solid #eee; margin-bottom: 2px; }
+.axis-head .name { color: var(--ui); }
+.src { display: flex; gap: 7px; }
+.src button { border: 0; padding: 0; color: var(--muted); }
+.src button.on { color: var(--ui); text-decoration: underline; text-underline-offset: 3px; }
+
+.ctl { display: grid; grid-template-columns: 52px 1fr 44px; align-items: center; gap: 8px; color: var(--muted); }
+.ctl label { line-height: 1.15; }
+.ctl output { color: var(--ui); text-align: right; }
+.ctl.main label { color: var(--ui); }
+
+.globals { gap: 32px; align-items: center; }
+.group { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; justify-content: center; }
+.group .ctl { width: 156px; }
+.calib { align-items: center; gap: 20px; padding-top: 10px; border-top: 1px solid #eee; }
+.calib .ctl { width: 128px; grid-template-columns: 46px 1fr 30px; gap: 6px; }
+.buttons { gap: 10px; }
+.seg { display: flex; border: 1px solid #bdbdbd; }
+.seg button { border: 0; padding: 6px 10px; color: var(--muted); }
+.seg button.on { color: var(--ui); background: #f0f0f0; }
+
+/* hairline slider with a dark dot, like the video */
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; background: transparent; margin: 0; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--line); }
+input[type=range]::-moz-range-track { height: 1px; background: var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 9px; border-radius: 50%; background: #444; margin-top: -4px; border: 0; }
+input[type=range]::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; background: #444; border: 0; }
+.ctl.small input[type=range]::-webkit-slider-thumb { width: 7px; height: 7px; margin-top: -3px; background: #888; }
+.ctl.small input[type=range]::-moz-range-thumb { width: 7px; height: 7px; background: #888; }
+.live input[type=range]::-webkit-slider-thumb { background: #000; }
+
+/* her sound.ui lil.gui panel, hidden until "sound settings" */
+.lil-gui.root { position: fixed; top: 12px; right: 12px; display: none; }
+body.advanced .lil-gui.root { display: block; }
+
+#toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); color: var(--muted); }
+
+/* live text */
+#type { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; }
+#type .wrap { transform-origin: 50% 50%; display: flex; flex-direction: column; align-items: center; }
+#type .line { white-space: pre; font-family: Prosody, sans-serif; font-kerning: none; color: #000; line-height: 1; }
+#type .line span { display: inline; }
+.axis-head .tag { color: var(--muted); margin-left: 6px; }
+#type .wrap { flex: none; width: max-content; }
+.axis-head { flex-direction: column; align-items: flex-start; gap: 3px; }
+.axis-head .tag { margin-left: 8px; }
+/* hide her sound.ui lil.gui panel until "sound.ui panel" is clicked (any lil.gui version) */
+body > .lil-gui { position: fixed; top: 12px; right: 12px; display: none !important; }
+body.advanced > .lil-gui { display: flex !important; }
+/* simplified axes: name + what drives it, then a live meter */
+.axis { width: 210px; }
+.axis-head { flex-direction: row; justify-content: space-between; align-items: baseline; }
+.axis-head .src { color: var(--muted); }
+.axis .ctl { grid-template-columns: 1fr 44px; }
+.axis .ctl label { display: none; }
+input[type=range]:disabled { cursor: default; opacity: 1; }
+
+/* ---- simplified page: big text, one row of actions, settings in drawers ---- */
+#panel { padding: 10px 24px 28px; }
+.main-actions { align-items: center; gap: 10px; }
+.main-actions .gap { width: 18px; }
+button.box.primary { border-color: var(--ui); padding: 8px 16px; }
+#listen.on { background: #000; color: #fff; }
+#listen.on::before { content: "● "; color: #fff; }
+
+#drawers { position: fixed; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 5; max-height: calc(100vh - 28px); overflow: auto; }
+#drawers details { background: rgba(255,255,255,.96); border: 1px solid #d0d0d0; min-width: 96px; }
+#drawers details[open] { width: 300px; }
+#drawers summary { cursor: pointer; list-style: none; padding: 7px 12px; color: var(--ui); user-select: none; }
+#drawers summary::-webkit-details-marker { display: none; }
+#drawers summary::after { content: " +"; color: var(--muted); }
+#drawers details[open] summary::after { content: " –"; }
+.drawer { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid #eee; }
+.drawer #axes { display: flex; flex-direction: column; gap: 10px; }
+.drawer .axis { width: 100%; }
+.drawer .group { flex-direction: column; align-items: stretch; gap: 8px; }
+.drawer .group .ctl, .calib .ctl { width: 100%; grid-template-columns: 70px 1fr 48px; }
+.drawer .meters { flex-wrap: wrap; }
+.drawer .textlabel { color: var(--muted); margin-bottom: -8px; }
+.drawer #text { width: 100%; text-align: left; font-size: 11px; border: 1px solid #ddd; padding: 6px; }
+/* sound.ui's own panel opens on the left so it doesn't cover the drawers */
+body > .lil-gui { right: auto !important; left: 12px; }

@@ -1,19 +1,321 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Comp Type Studio: Prosody</title>
-<link rel="stylesheet" href="../style/style.css">
-</head>
-<body>
-<header>
-    <h1><a href="../index.html">Comp Type</a></h1>
-</header>
-<section>
-    <p>Prosody is a geometric sans serif typeface designed by Comp Type Studio. It features clean lines and a modern aesthetic, making it suitable for a variety of design applications, from branding to editorial work. The typeface includes a full set of uppercase and lowercase letters, numerals, and punctuation marks, providing versatility for designers.</P>   
-</section>  
-<footer>
-    <p>&copy; 2026 Comp Type Studio</p>
-</footer>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>prosody</title>
+    <meta
+      name="description"
+      content="Type specimen for prosody, a variable font where volume sets weight, pitch sets the baseline and sustain sets the slant."
+    />
+    <link
+      rel="preload"
+      href="fonts/Prosody.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="fonts/Teachers-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- HERO -->
+    <header class="hero" id="hero">
+      <div class="hero-staff" aria-hidden="true"></div>
+      <video
+        class="hero-video"
+        id="heroVideo"
+        muted
+        playsinline
+        autoplay
+        preload="auto"
+        data-webm="media/poster-beats.webm"
+        data-mp4="media/poster-beats.mp4"
+      ></video>
+      <audio
+        id="heroSong"
+        src="media/lover-girl.m4a"
+        preload="auto"
+        loop
+      ></audio>
+      <div class="hero-controls">
+        <button
+          class="note-btn"
+          id="heroSound"
+          type="button"
+          aria-pressed="false"
+          aria-label="play with sound"
+        >
+          <span class="pr" aria-hidden="true">d</span>
+        </button>
+        <p class="credit">music: Laufey, “Lover Girl” (opening)</p>
+      </div>
+    </header>
+
+    <main>
+      <!-- brief -->
+      <section class="brief wrap">
+        <p class="brief-text">
+          prosody is a variable font that types out how a sentence is read
+          aloud. Using voice to text, the volume of sound sets weight,
+          sustaining a sound sets the slant, and the pitch sets the baseline. It
+          is inspired by childrens books, where narrators emphasize or elongate
+          certain words for good storytelling. It breaks having a shared
+          baseline as the words are allowed to rise, fall, swell, and tilt, so
+          the text mimics a melody.
+        </p>
+
+        <div
+          class="abs words-line"
+          id="wordsLine"
+          style="height: calc(var(--s) * 340)"
+          role="img"
+          aria-label="words rise, fall, swell, and tilt"
+        ></div>
+      </section>
+
+      <!-- details -->
+      <section class="credits wrap">
+        <div>
+          <span class="k">designed by</span><span class="v">Andrea Lee</span>
+        </div>
+        <div><span class="k">term</span><span class="v">Fall 2026</span></div>
+        <div>
+          <span class="k">course</span
+          ><span class="v">ARTG 3470 Computational Typography</span>
+        </div>
+        <div>
+          <span class="k">tools</span
+          ><span class="v"
+            >Fontra, Illustrator, FontLab Pad, FontForge, Figma, Claude</span
+          >
+        </div>
+      </section>
+
+      <!-- live demo prosody.html from the sound.ui project -->
+      <section class="demo wrap">
+        <p class="demo-how">
+          Try out this demo of prosody live. Press <b>start listening</b>, allow
+          the microphone, and speak: the letters rise with your pitch, thicken
+          with your volume and lean when you hold a sound. You can also type in
+          the box under <b>font</b>.
+        </p>
+        <div class="player" id="player">
+          <iframe
+            id="demoFrame"
+            src="demo/prosody.html"
+            title="Prosody live demo: speak and the letters follow your voice"
+            allow="microphone; autoplay"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </section>
+
+      <!-- pairing -->
+      <section
+        class="abs wrap"
+        id="pairing"
+        style="height: calc(var(--s) * 530)"
+      ></section>
+
+      <!-- weight / baseline / slant -->
+      <section
+        class="abs wrap"
+        id="modes"
+        style="height: calc(var(--s) * 830)"
+        aria-label="weight, baseline and slant"
+      ></section>
+
+      <!-- nutcracker equaliser: same yellow as the page, so it floats with no frame -->
+      <section class="clip-full clip-nut ink">
+        <video
+          data-clip
+          src="media/nutcracker-equaliser.mp4"
+          poster="media/nutcracker-equaliser.jpg"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label="prosody nutcracker equaliser: seven letters float on frequency bars and swell in weight with the music"
+        ></video>
+        <div class="clip-over">
+          <button
+            class="note-btn"
+            type="button"
+            aria-pressed="false"
+            aria-label="sound on"
+          >
+            <span class="pr" aria-hidden="true">d</span>
+          </button>
+          <p class="credit">
+            “Dance of the Sugar Plum Fairies” (Tchaikovsky,
+            <i>The Nutcracker</i>), performed by Kevin MacLeod
+            (incompetech.com). Licensed under Creative Commons: By Attribution
+            3.0,
+            <a href="http://creativecommons.org/licenses/by/3.0/"
+              >creativecommons.org/licenses/by/3.0</a
+            >
+          </p>
+        </div>
+      </section>
+
+      <!-- wave phrase -->
+      <section
+        class="wave"
+        aria-label="the pangram big jazzy saxophones played very quick waltz motifs travelling along a wave"
+      >
+        <video
+          data-clip
+          data-silent
+          data-webm="media/wave-phrase.webm"
+          data-mp4="media/wave-phrase.mp4"
+          muted
+          loop
+          playsinline
+          preload="none"
+        ></video>
+      </section>
+
+      <!-- waterfall -->
+      <section
+        class="abs wrap"
+        id="waterfall"
+        aria-label="waterfall: big jazzy saxophones played very quick waltz motifs"
+      ></section>
+
+      <!-- glyph set -->
+      <section
+        class="abs wrap"
+        id="glyphs"
+        style="height: calc(var(--s) * 1620)"
+        aria-label="glyph set"
+      ></section>
+
+      <!-- free jazz -->
+      <section class="clip-full clip-jazz light">
+        <video
+          data-clip
+          src="media/prosody-free-jazz.mp4"
+          poster="media/prosody-free-jazz.jpg"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label="prosody free jazz: the word prosody changes weight and colour on a black field while letter pieces drift"
+        ></video>
+        <div class="clip-over">
+          <button
+            class="note-btn"
+            type="button"
+            aria-pressed="false"
+            aria-label="sound on"
+          >
+            <span class="pr" aria-hidden="true">d</span>
+          </button>
+          <p class="credit">
+            “Free Jazz” by Steve Combs. Licensed under Creative Commons
+            Attribution 4.0,
+            <a href="https://creativecommons.org/licenses/by/4.0/"
+              >creativecommons.org/licenses/by/4.0</a
+            >
+          </p>
+        </div>
+      </section>
+
+      <!-- inspector -->
+      <section
+        class="abs wrap"
+        id="inspector"
+        style="height: calc(var(--s) * 640)"
+        aria-label="the letter g on its metrics, at each weight and slant"
+      ></section>
+
+      <!-- design features -->
+      <section
+        class="features wrap"
+        id="features"
+        aria-label="design features: six glyphs that show how prosody is built"
+      ></section>
+
+      <!-- frog and toad-->
+      <section class="clip-full clip-frog ink">
+        <video
+          data-clip
+          src="media/frog-and-toad-spring.mp4"
+          poster="media/frog-and-toad-spring.jpg"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label="Frog and Toad, Spring: a read-aloud where every word rises, thickens and leans with the reader's voice"
+        ></video>
+        <div class="clip-over">
+          <button
+            class="note-btn"
+            type="button"
+            aria-pressed="false"
+            aria-label="sound on"
+          >
+            <span class="pr" aria-hidden="true">d</span>
+          </button>
+          <p class="credit">
+            “Spring” from <i>Frog and Toad Are Friends</i> by Arnold Lobel, read
+            by Sarah's Storytime.
+          </p>
+        </div>
+      </section>
+
+      <!-- applications -->
+      <section
+        class="abs wrap"
+        id="apps"
+        style="height: calc(var(--s) * 1562)"
+        aria-label="applications: picture book, sheet music"
+      ></section>
+
+      <!-- download -->
+      <section class="download wrap">
+        <a class="dl" href="fonts/prosody.zip" download="Prosody.zip"
+          ><span class="pr">download prosody</span></a
+        >
+      </section>
+    </main>
+
+    <footer class="foot wrap">
+      <p class="k">music</p>
+      <ul>
+        <li>hero: Laufey, “Lover Girl” (opening). Commercial recording.</li>
+        <li>
+          “Dance of the Sugar Plum Fairies” (Tchaikovsky,
+          <i>The Nutcracker</i>), performed by Kevin MacLeod (incompetech.com).
+          Licensed under Creative Commons: By Attribution 3.0,
+          <a href="http://creativecommons.org/licenses/by/3.0/"
+            >http://creativecommons.org/licenses/by/3.0/</a
+          >
+        </li>
+        <li>
+          “Free Jazz” by Steve Combs. Licensed under Creative Commons
+          Attribution 4.0,
+          <a href="https://creativecommons.org/licenses/by/4.0/"
+            >https://creativecommons.org/licenses/by/4.0/</a
+          >
+        </li>
+        <li>
+          “Spring” from <i>Frog and Toad Are Friends</i> by Arnold Lobel, read
+          aloud by Sarah's Storytime.
+        </li>
+      </ul>
+      <p class="k">prosody · Andrea Lee · Fall 2026</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/glyph-outlines.js"></script>
+    <script src="js/features.js"></script>
+  </body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prosody</title>
+<link rel="stylesheet" href="lib/lil.gui/lil-gui.css">
+<link rel="stylesheet" href="prosody/prosody.css?v=6">
+<link rel="stylesheet" href="specimen-theme.css">
+</head>
+<body>
+
+<!-- The sentence, set in live text. Every letter is a span with its own font-variation-settings -->
+<main id="stage"><div id="type"></div></main>
+
+<!-- the only things on the page: listen, clear, export -->
+<section id="panel">
+  <div class="row main-actions">
+    <button class="box primary" id="listen">start listening</button>
+    <button class="box" id="reset">clear</button>
+    <span class="gap"></span>
+    <button class="box" id="png">export png</button>
+    <button class="box" id="svg">export svg</button>
+  </div>
+</section>
+
+<!-- settings, folded away in the top right -->
+<aside id="drawers">
+  <details id="d-font">
+    <summary>font</summary>
+    <div class="drawer">
+      <button class="link" id="upload">upload font (<span id="fontname">Prosody</span>)</button>
+      <input type="file" id="fontfile" accept=".otf,.ttf,.woff" hidden>
+      <div id="axes"></div>
+      <div class="group" id="g-layout"></div>
+      <label class="textlabel" for="text">text (or type here)</label>
+      <textarea id="text" rows="3" spellcheck="false" placeholder="start listening and speak"></textarea>
+    </div>
+  </details>
+  <details id="d-sound">
+    <summary>sound</summary>
+    <div class="drawer">
+      <div class="meters">
+        <span>pitch <b id="m-pitch">–</b></span>
+        <span>volume <b id="m-volume">–</b></span>
+        <span>held <b id="m-sustain">–</b></span>
+      </div>
+      <div class="group" id="g-input"></div>
+      <button class="link" id="advanced">sound.ui panel</button>
+    </div>
+  </details>
+</aside>
+
+<script src="lib/lil.gui/lil-gui.umd.min.js"></script>
+<script src="lib/sound.ui/sound.ui.umd.js"></script>
+<script src="prosody/lib/opentype.min.js"></script>
+<script src="prosody/font-data.js"></script>
+<script src="prosody/prosody.js?v=8"></script>
+</body>
+</html>

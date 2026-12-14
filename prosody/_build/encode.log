@@ -1,0 +1,10 @@
++++ dirname ./encode.sh
+++ cd ./../../motion
+++ pwd
++ M=/sessions/rcw-01qy6abszp1omaawfzap4fa4/mnt/PROJECT2/motion
++++ dirname ./encode.sh
+++ cd ./../media
+++ pwd
++ O=/sessions/rcw-01qy6abszp1omaawfzap4fa4/mnt/PROJECT2/web-specimen/media
++ Y=0xFFF96A
++ ffmpeg -y -v error -i /sessions/rcw-01qy6abszp1omaawfzap4fa4/mnt/PROJECT2/motion/prosody-poster-beats/renders/prosody-poster-beats-alpha.mov -vf scale=1134:-2,format=yuva420p -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 30 -auto-alt-ref 0 -row-mt 1 -c:a libopus -b:a 128k /sessions/rcw-01qy6abszp1omaawfzap4fa4/mnt/PROJECT2/web-specimen/media/poster-beats.webm

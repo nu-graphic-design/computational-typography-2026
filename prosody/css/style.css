@@ -1,0 +1,273 @@
+/* prosody web specimen
+   The Figma frame is 1440 px wide. --s is one Figma pixel: exactly 1px at 1440 and wider,
+   and it scales the whole page down on narrower screens, so every size below reads
+   "calc(var(--s) * <Figma px>)". */
+
+@font-face {
+  font-family: "Prosody";
+  src: url("../fonts/Prosody.woff2") format("woff2"), url("../fonts/Prosody.ttf") format("truetype");
+  font-weight: 300 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "Teachers";
+  src: url("../fonts/Teachers-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Teachers";
+  src: url("../fonts/Teachers-latin-ext.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* registered so the axes can be animated with CSS transitions */
+@property --w { syntax: '<number>'; inherits: true; initial-value: 400; }
+@property --sl { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --bsln { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+:root {
+  --s: min(1px, calc(100vw / 1440));
+  --yellow: #FFF96A;   /* her yellow background */
+  --ink: #111111;
+  --off: #FAF8F3;      /* off-white, never beige */
+  --black: #141414;
+  --soft: .35;         /* measure-line opacity */
+}
+
+* { box-sizing: border-box; }
+html { background: var(--yellow); }
+body {
+  margin: 0;
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: "Teachers", system-ui, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+p { margin: 0; }
+a { color: inherit; }
+figure { margin: 0; }
+button { font: inherit; color: inherit; }
+
+.wrap { width: calc(var(--s) * 1240); margin-left: auto; margin-right: auto; position: relative; }
+
+/* ---------- prosody text: voice -> axes ---------- */
+.pr {
+  font-family: "Prosody";
+  --w: 400; --sl: 0; --bsln: 0;
+  font-variation-settings: "wght" var(--w), "slnt" var(--sl), "BSLN" var(--bsln);
+  font-weight: normal;
+  line-height: 1;
+  white-space: nowrap;
+}
+.v-L  { --w: 300; } .v-R { --w: 400; } .v-M { --w: 550; } .v-B { --w: 700; }
+.v-Li { --w: 300; --sl: -12; } .v-Ri { --w: 400; --sl: -12; } .v-Bi { --w: 700; --sl: -12; }
+.v-R6 { --w: 400; --sl: -6; }
+
+
+/* ---------- hero ----------
+   The poster video fills the screen height (its 1400 x 1560 frame scaled to 100svh),
+   and its staff lines carry on across the page at the same heights. */
+.hero { position: relative; overflow: hidden; height: 100vh; height: 100svh; --ph: 100vh; }
+@supports (height: 100svh) { .hero { --ph: 100svh; } }
+.hero-video {
+  display: block; position: relative; z-index: 1;
+  height: var(--ph); width: calc(var(--ph) * 1400 / 1560); max-width: none;
+  margin: 0 auto;
+  background: transparent;
+}
+.hero-staff { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero-staff i {
+  position: absolute; left: 0; right: 0;
+  height: calc(var(--ph) * 4 / 1560); margin-top: calc(var(--ph) * -2 / 1560);
+  background: var(--black);
+}
+.hero-controls {       /* in the empty band between the two staves, left of the poster */
+  position: absolute; z-index: 2; left: calc(var(--s) * 40); top: calc(var(--ph) * var(--gap-mid, 881) / 1560); transform: translateY(-50%);
+  max-width: calc((100vw - var(--ph) * 1400 / 1560) / 2 - var(--s) * 60);
+  display: flex; flex-direction: column; gap: calc(var(--s) * 10); align-items: flex-start;
+}
+
+.credit { font-size: max(11px, calc(var(--s) * 14)); line-height: 1.4; opacity: .8; max-width: calc(var(--s) * 420); }
+
+/* ---------- brief ---------- */
+.brief { padding-top: calc(var(--s) * 120); }
+.brief-text { font-size: calc(var(--s) * 38); line-height: calc(var(--s) * 52); width: calc(var(--s) * 940); min-height: calc(var(--s) * 468); }
+
+/* ---------- credits ---------- */
+.credits {
+  margin-top: 0;
+  border-top: calc(var(--s) * 1.5) solid var(--ink);
+  border-bottom: calc(var(--s) * 1.5) solid var(--ink);
+  height: calc(var(--s) * 140);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  padding-top: calc(var(--s) * 19);
+}
+.credits .k { display: block; font-size: calc(var(--s) * 16); opacity: .7; }
+.credits .v { display: block; font-size: calc(var(--s) * 22); line-height: calc(var(--s) * 28); margin-top: calc(var(--s) * 7); width: calc(var(--s) * 280); }
+
+/* ---------- demo player ---------- */
+.demo { margin-top: calc(var(--s) * 200); }
+.player {
+  position: relative; height: calc(var(--s) * 697.5);
+  border: calc(var(--s) * 2) solid var(--ink); border-radius: calc(var(--s) * 4);
+  overflow: hidden;
+}
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--yellow); }
+
+/* the words line acts itself out */
+.pr.act { transition: --w .8s cubic-bezier(.3, 1.3, .5, 1), --sl .8s cubic-bezier(.3, 1.3, .5, 1), --bsln .8s cubic-bezier(.3, 1.3, .5, 1); }
+@media (prefers-reduced-motion: reduce) { .pr.act { transition: none; } }
+
+/* ---------- sections laid out by main.js in Figma pixels ---------- */
+.abs { position: relative; }
+.abs .pr { line-height: 1; }
+.abs .tx { margin: 0; }
+#pairing { margin-top: calc(var(--s) * 200); }
+#modes { margin-top: 0; }
+#waterfall { margin-top: calc(var(--s) * 10); }
+#glyphs { margin-top: calc(var(--s) * 215); }
+#inspector { margin-top: calc(var(--s) * 160); }
+#pen { margin-top: calc(var(--s) * 200); }
+#apps { margin-top: calc(var(--s) * 180); margin-bottom: calc(var(--s) * 120); }
+html:not(.ready) .abs { visibility: hidden; }
+
+/* ---------- full-width clips: the whole frame always fits the screen, credits in a strip below ---------- */
+.clip-full {
+  position: relative; width: 100%; margin-top: calc(var(--s) * 160);
+  display: flex; flex-direction: column; align-items: center;
+  --strip: max(76px, calc(var(--s) * 96));
+}
+.clip-nut { --ar: 4 / 3; }
+.clip-jazz, .clip-frog { --ar: 16 / 9; }
+.clip-jazz { background: #121212; }
+.clip-frog { background: #FDFDFD; }
+.clip-full video {
+  display: block; aspect-ratio: var(--ar); height: auto; object-fit: contain;
+  width: min(100%, calc((100svh - var(--strip)) * var(--ar)));
+}
+.clip-over {
+  width: 100%; min-height: var(--strip); box-sizing: border-box;
+  padding: calc(var(--s) * 16) calc(var(--s) * 40);
+  display: flex; align-items: center; gap: calc(var(--s) * 18);
+}
+.clip-over .credit { max-width: calc(var(--s) * 760); margin: 0; }
+.clip-full.light .clip-over { color: var(--off); }
+.clip-full.light .note-btn { border-color: var(--off); color: var(--off); }
+
+/* sound toggle: the prosody eighth-note d (ss03). Solid = sound on; faded with a slash = off */
+.note-btn {
+  flex: none; position: relative;
+  width: max(40px, calc(var(--s) * 56)); height: max(40px, calc(var(--s) * 56));
+  border: calc(var(--s) * 2) solid currentColor; border-radius: 50%;
+  background: transparent; color: var(--ink); cursor: pointer; padding: 0;
+  display: grid; place-items: center;
+}
+.note-btn .pr {
+  font-size: max(30px, calc(var(--s) * 42)); line-height: 1;
+  font-feature-settings: "ss03"; --w: 550;
+  transform: translate(.005em, .137em); opacity: .4;
+}
+.note-btn::after {          /* the "off" slash */
+  content: ""; position: absolute; left: 18%; right: 18%; top: 50%; height: 2px;
+  background: currentColor; transform: rotate(-45deg);
+}
+.note-btn[aria-pressed="true"] .pr { opacity: 1; }
+.note-btn[aria-pressed="true"]::after { display: none; }
+.note-btn:hover .pr { opacity: .8; }
+.note-btn:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.wave { position: relative; height: calc(var(--s) * 500); overflow: hidden; margin-top: calc(var(--s) * 40); }
+.wave video { position: absolute; left: 0; top: calc(var(--s) * -226); width: 100%; height: calc(100vw * 810 / 1440); }
+
+/* ---------- footer ---------- */
+.foot { border-top: calc(var(--s) * 1.5) solid var(--ink); padding: calc(var(--s) * 30) 0 calc(var(--s) * 80); font-size: max(12px, calc(var(--s) * 16)); line-height: 1.5; }
+.foot .k { opacity: .7; }
+.foot ul { margin: calc(var(--s) * 8) 0 calc(var(--s) * 30); padding: 0; list-style: none; max-width: calc(var(--s) * 900); }
+.foot li { margin-bottom: calc(var(--s) * 6); }
+
+/* the clips on yellow are yellow + black only, so "darken" lets any tiny codec drift
+   in their yellow fall back to the page's exact #FFF96A while black stays black */
+.hero-video, .wave video, .clip-nut video, .player video { mix-blend-mode: darken; }
+
+/* ---------- small screens: stack the clip rows ---------- */
+@media (max-width: 760px) {
+  .hero { height: auto; --ph: calc(100vw * 1560 / 1400); }
+  .hero-video { width: 100vw; height: var(--ph); }
+  .hero-controls { position: static; padding: 12px 16px 0; }
+  .clip-over .credit { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave video { display: none; }
+}
+.clip-nut video { filter: brightness(1.012); }   /* lifts the encoded yellow onto the page yellow */
+
+/* ---------- application photo mockups: two matching frames ---------- */
+.app-frame { position: absolute; overflow: hidden; box-sizing: border-box;
+  border: calc(var(--s) * 2) solid var(--ink); border-radius: calc(var(--s) * 4); }
+.app-img { display: block; }
+.app-photo { object-fit: cover; object-position: 50% 55%; }
+.demo-how { font-size: calc(var(--s) * 22); line-height: calc(var(--s) * 32); max-width: calc(var(--s) * 860); margin: 0 0 calc(var(--s) * 24); }
+.demo-how b { font-weight: 600; }
+
+/* ---------- design features: a big glyph acting out one rule, text beside it ---------- */
+.features {
+  display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--s) * 64) calc(var(--s) * 48);
+  margin-top: calc(var(--s) * 140);
+}
+.feat { display: grid; grid-template-columns: 1.45fr 1fr; gap: calc(var(--s) * 24); align-items: start; }
+.feat-art { aspect-ratio: 1 / 1.05; position: relative; }
+.feat-art svg { width: 100%; height: 100%; display: block; overflow: hidden; }
+.feat-text h3 { font-size: calc(var(--s) * 24); font-weight: 600; margin: 0 0 calc(var(--s) * 14); }
+.feat-text p { font-size: calc(var(--s) * 17); line-height: calc(var(--s) * 26); margin: 0; }
+.ft-glyph { font-family: Prosody, sans-serif; fill: var(--ink); font-variation-settings: "wght" 400, "BSLN" 0, "slnt" 0;
+  transition: fill-opacity .6s ease, opacity .6s ease; }
+.ft-cap { font-family: Teachers, sans-serif; font-size: 64px; fill: var(--ink); opacity: .75; }
+.ft-line { fill: none; stroke: var(--ink); stroke-width: 4; }
+.ft-ghost { fill: var(--ink); fill-opacity: .12; }
+.ft-pts rect { fill: var(--yellow); stroke: var(--ink); stroke-width: 3; }
+.ft-pts circle { fill: var(--ink); }
+.ft-handle { fill: none; stroke: var(--ink); stroke-width: 2; opacity: .6; }
+/* 1: the pen trace */
+.ft-nibs ellipse { fill: none; stroke: var(--ink); stroke-width: 3.5; opacity: 0; transition: opacity .25s ease; }
+.feat[data-phase="trace"] .ft-glyph { fill-opacity: .12; }
+.feat[data-phase="trace"] .ft-nibs ellipse { opacity: .85; }
+/* 2: weight breathes on the solid v */
+.ft-breathe { animation: ft-breathe 3s ease-in-out infinite alternate; }
+@keyframes ft-breathe { from { font-variation-settings: "wght" 300, "BSLN" 0, "slnt" 0; } to { font-variation-settings: "wght" 700, "BSLN" 0, "slnt" 0; } }
+/* 3: corner markers only while zoomed */
+.ft-marks rect { fill: var(--yellow); stroke: var(--ink); stroke-width: 4; opacity: 0; transition: opacity .4s ease .5s; }
+.feat[data-phase="zoom"] .ft-marks rect { opacity: 1; }
+/* 4: the outline draws itself, then fills */
+.ft-draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.feat[data-phase="draw"] .ft-draw { animation: ft-draw 2.6s ease-in-out forwards; }
+@keyframes ft-draw { to { stroke-dashoffset: 0; } }
+.ft-fadein { fill-opacity: .12; }
+.feat[data-phase="solid"] .ft-fadein { fill-opacity: 1; }
+.feat .ft-pts { transition: opacity .5s ease; }
+.feat[data-phase="solid"] .ft-draw ~ .ft-pts { opacity: 0; }
+/* 5: three readings of d */
+.ft-v1, .ft-v2 { opacity: 0; }
+.feat[data-phase="v0"] .ft-v0, .feat[data-phase="v1"] .ft-v1, .feat[data-phase="v2"] .ft-v2 { opacity: 1; }
+.feat[data-phase="v1"] .ft-v0, .feat[data-phase="v2"] .ft-v0 { opacity: 0; }
+/* 6: the whole-note dots light up and pulse */
+.ft-dot { opacity: 0; transition: opacity .5s ease; transform-box: fill-box; transform-origin: center; }
+.feat[data-phase="dots"] .ft-dot { opacity: 1; animation: ft-pulse 1.6s ease-in-out infinite; }
+@keyframes ft-pulse { 50% { transform: scale(1.18); } }
+@media (max-width: 760px) { .features { grid-template-columns: 1fr; } .feat-text p { font-size: 14px; line-height: 21px; } .feat-text h3 { font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .ft-breathe, .feat .ft-dot { animation: none !important; } }
+
+/* ---------- download ---------- */
+.download { text-align: center; padding: calc(var(--s) * 180) 0 calc(var(--s) * 140); }
+.dl { display: inline-block; color: var(--ink); text-decoration: none; border: calc(var(--s) * 3) solid var(--ink);
+  border-radius: calc(var(--s) * 4); padding: calc(var(--s) * 18) calc(var(--s) * 48) calc(var(--s) * 34); }
+.dl .pr { font-size: calc(var(--s) * 110); line-height: 1; --w: 400; transition: --w .4s ease; }
+.dl:hover .pr, .dl:focus-visible .pr { --w: 700; }
+.dl:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+.dl-note { font-size: calc(var(--s) * 18); margin-top: calc(var(--s) * 20); opacity: .8; }
