@@ -1,0 +1,88 @@
+:root {
+    --color-page-text: #ffffff;
+    --color-page-link: #FF0000;
+    --color-page-background: #000000;
+    --color-nav-text: #ffffff;
+    --color-nav-background: #000000;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 92px 0 0 0; /* clears the fixed site header */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--color-page-text);
+    background: var(--color-page-background); /* page color*/
+}
+
+header, footer {
+    max-width: calc(1400px + 2rem);
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2rem;
+}
+
+main {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+header a:link, header a:visited {
+    padding: 0.5rem;
+    color: var(--color-page-link);  
+    border: 1px solid var(--color-page-link);
+    text-decoration: none;
+}
+
+header a:hover {
+    color: var(--color-page-background);
+    background: var(--color-page-link);
+}
+
+main img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+main video {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 1.5rem 0;
+    background: var(--color-page-background);
+}
+
+nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    color: var(--color-nav-text);
+    background: var(--color-nav-background);
+}
+
+nav .inner {
+    max-width: calc(1400px + 2rem);
+    margin: 0 auto;
+    padding: 0.5rem 1rem;
+}
+
+nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+nav a {
+    color: inherit;
+    text-decoration: none;
+}
+

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMDY · CMD Y OUTLINE</title>
+<link rel="stylesheet" href="style/style.css">
+<style>
+	html, body { background: #fff; margin: 0; overflow: hidden; font: 13px/1.45 ui-monospace, Menlo, monospace; color: #000; }
+	#bar { position: fixed; top: 14px; left: 16px; right: 16px; z-index: 10; display: flex; gap: 14px; align-items: center; }
+	#bar button { font: inherit; padding: 8px 12px; border: 1.5px solid #000; background: #fff; color: #000; cursor: pointer; }
+	#bar button:hover { background: #000; color: #fff; }
+	#hint { color: #777; }
+	#hud { position: fixed; left: 16px; bottom: 14px; z-index: 10; white-space: pre; pointer-events: none; }
+	#lock { position: fixed; right: 232px; bottom: 14px; z-index: 10; white-space: pre; text-align: right; pointer-events: none; }
+	#cam { position: fixed; right: 16px; bottom: 16px; z-index: 10; width: 200px; border: 1.5px solid #000; transform: scaleX(-1); display: none; background: #000; }
+	#overlay { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 5; pointer-events: none; }
+	#loading { position: fixed; inset: 0; display: grid; place-items: center; }
+	/* dark theme, used when the page is opened with ?theme=dark (the CMDY website) */
+	html.dark, html.dark body { background: #000; color: #fff; }
+	html.dark #bar button { border-color: #fff; background: #000; color: #fff; }
+	html.dark #bar button:hover { background: #fff; color: #000; }
+	html.dark #hint { color: #8c8c8c; }
+	html.dark #cam { border-color: #fff; }
+</style>
+<script>if (new URLSearchParams(location.search).get('theme') === 'dark') document.documentElement.classList.add('dark');</script>
+</head>
+<body>
+<div id="bar">
+	<button id="start">Start camera</button>
+	<span id="hint">both hands pinch + pull · left index = cursor · left fist / open = drift · right hand = weight · W / D lock · laugh</span>
+</div>
+<video id="cam" playsinline muted></video>
+<canvas id="overlay"></canvas>
+<div id="hud"></div>
+<div id="lock"></div>
+<div id="player"><div id="loading">Loading&hellip;</div></div>
+<script>
+function showErr(msg) {
+	const el = document.getElementById('loading') || document.getElementById('hud');
+	if (el) { el.style.whiteSpace = 'pre-wrap'; el.style.color = '#c00'; el.style.padding = '2em'; el.textContent = 'Error: ' + msg; }
+}
+addEventListener('error', e => showErr((e.message || e.error) + (e.filename ? '\n' + e.filename + ':' + e.lineno : '')));
+addEventListener('unhandledrejection', e => showErr(e.reason && (e.reason.stack || e.reason.message) || e.reason));
+</script>
+<script src="lib/cv.player/cv.player.js"></script>
+<script src="lib/vision.ui/vision.ui.js"></script>
+<script>
+{
+// =====================================================================
+// CMDY · CMD Y OUTLINE
+//
+//   Both hands pinch ..... the two pinched points stick to your fingers, in any
+//                          direction; anchors near the line between your fingers
+//                          follow fully, the other line only a little; release = spring back
+//   Left index fingertip . cursor: anchors near it fade in, letters widen
+//   Left fist / open ..... fist = anchors stop drifting, open = drift
+//   Right hand ........... fist = Regular, half open = Anchor, open = Bold
+//   Keys ................. W lock weight, D lock drift
+//   Mouse ................ works as the left index finger when no hand is in view
+//   Laugh (big smile with the mouth open, held half a second)
+//                          every anchor drops to the floor, then they fly back
+//
+// Scene (cmdy3.cv): every anchor is a Rectangle whose Position comes from
+//   Math2 [Position] = its place in the letter (first) + Drift noise (second).
+//   Lines and Bold bodies are Points to Path layers fed by the rectangles,
+//   so moving an anchor redraws the line instead of distorting it.
+//   Ids: anchors basicShape#2–63, Math2 math2#1–62, paths pointsToCurve#3–30, Drift noise#1
+// =====================================================================
+const SCENE = 'cmdy3.cv';
+const W = 1920, H = 1080, S = 0.24;          // S = scene font size / 1000 (built at 240 px)
+const LETTERS = [{"ch":"C","line":0,"col":0,"g":[[6,6],[4,8],[2,8],[0,7],[0,1],[2,0],[4,0],[6,2]],"r":[2,3,4,5,6,7,8,9],"m":[1,2,3,4,5,6,7,8],"body":[3],"ln":[4]},{"ch":"M","line":0,"col":1,"g":[[0,0],[0,8],[2,4],[4,4],[6,8],[6,0]],"r":[10,11,12,13,14,15],"m":[9,10,11,12,13,14],"body":[5],"ln":[6]},{"ch":"D","line":0,"col":2,"g":[[0,8],[4,8],[6,6],[6,2],[4,0],[0,0]],"r":[16,17,18,19,20,21],"m":[15,16,17,18,19,20],"body":[7],"ln":[8]},{"ch":"Y","line":0,"col":4,"g":[[3,5],[3,0],[0,8],[6,8]],"r":[22,23,24,25],"m":[21,22,23,24],"body":[9,10],"ln":[11,12]},{"ch":"O","line":1,"col":0,"g":[[0,7],[2,8],[5,8],[7,7],[7,1],[5,0],[2,0],[0,1]],"r":[26,27,28,29,30,31,32,33],"m":[25,26,27,28,29,30,31,32],"body":[13],"ln":[14]},{"ch":"U","line":1,"col":1,"g":[[0,8],[0,1],[2,0],[5,0],[7,1],[7,8]],"r":[34,35,36,37,38,39],"m":[33,34,35,36,37,38],"body":[15],"ln":[16]},{"ch":"T","line":1,"col":2,"g":[[3,8],[3,0],[0,8],[6,8]],"r":[40,41,42,43],"m":[39,40,41,42],"body":[17,18],"ln":[19,20]},{"ch":"L","line":1,"col":3,"g":[[0,8],[0,0],[4,0],[6,1]],"r":[44,45,46,47],"m":[43,44,45,46],"body":[21],"ln":[22]},{"ch":"I","line":1,"col":4,"g":[[0,8],[0,0]],"r":[48,49],"m":[47,48],"body":[23],"ln":[24]},{"ch":"N","line":1,"col":5,"g":[[0,0],[0,8],[2,4],[4,4],[6,0],[6,8]],"r":[50,51,52,53,54,55],"m":[49,50,51,52,53,54],"body":[25],"ln":[26]},{"ch":"E","line":1,"col":6,"g":[[0,4],[4,4],[6,8],[2,8],[0,7],[0,1],[2,0],[6,0]],"r":[56,57,58,59,60,61,62,63],"m":[55,56,57,58,59,60,61,62],"body":[27,28],"ln":[29,30]}];
+const LINES = [{ word: 'CMD Y', base: 60 }, { word: 'OUTLINE', base: -228 }];
+const ADV = { ' ': 297, C: 647, D: 642, E: 638, I: 139, L: 629, M: 647, N: 647, O: 708, T: 646, U: 734, Y: 646 };
+const ADV_BOLD = { ' ': 342, C: 815, D: 810, E: 806, I: 307, L: 797, M: 815, N: 815, O: 876, T: 814, U: 902, Y: 814 };
+const UNIT = 87.5, SIDE = 69, BOLD_SHIFT = 84; // font units: grid step, left side bearing, Bold skeleton shift
+const U = UNIT * S;                            // one grid step in px
+const CAP = 8 * U, ANCHOR = 53 * S, LINE_W = 16 * S, BODY_W = 118 * S, BUMP = 65.5 * S;
+
+// feel
+const MAX_DRIFT = 0.9 * U;                     // px an anchor can wander
+const DRIFT_SPEED = 7;                         // how fast the noise field slides (runs in JS, so it never loops)
+const STRETCH = 0.45, GROW = 0.08;             // cursor: extra width / height of a letter right under it
+const REACH_X = 6.5 * U, REACH_Y = 4.5 * U;    // cursor reach for letters
+const SEE = 5.5 * U;                           // cursor reach for single anchors
+const K = 150, DAMP = 13;                      // springs
+const HOLD = 0.2;                              // s a gesture must last before it counts
+const PULL_NEAR = 5 * U, PULL_FADE = 7 * U;    // pull: full grip this close to the finger line, then fades
+const LAUGH_SMILE = 0.55, LAUGH_MOUTH = 0.25, LAUGH_HOLD = 0.5;   // both at once, held this long
+const GRAVITY = 2600, LIE = 4.5;               // px/s², s lying on the floor
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const r2 = v => Math.round(v * 100) / 100;
+const lerp = (a, b, t) => a + (b - a) * t;
+
+for (const L of LETTERS) {
+	L.s = 0; L.v = 0;                          // cursor spring
+	L.reveal = L.g.map(() => 0);               // per-anchor fade-in
+	L.pos = L.g.map(() => [0, 0]);             // where each anchor sits this frame
+	L.fall = L.g.map(() => ({ p: [0, 0], v: [0, 0], rot: 0, rv: 0, floor: 0, k: 0, kv: 0, delay: 0 }));
+}
+
+// ---------------------------------------------------------------------
+// Locks
+// ---------------------------------------------------------------------
+const lock = { weight: false, drift: false };
+addEventListener('keydown', e => {
+	const k = e.key.toLowerCase();
+	if (k === 'w') lock.weight = !lock.weight;
+	if (k === 'd') lock.drift = !lock.drift;
+});
+
+// ---------------------------------------------------------------------
+// Camera
+// ---------------------------------------------------------------------
+const video = document.getElementById('cam');
+const vis = new vision.UI({ video, face: true, numHands: 2, whenLost: 'hold' });
+vis.add({ h: 0 }, 'h', 'hand');                // the library needs one channel to run hand tracking
+const startBtn = document.getElementById('start');
+startBtn.onclick = async () => {
+	startBtn.disabled = true; startBtn.textContent = 'Starting…';
+	try { await vis.start(); video.style.display = 'block'; startBtn.remove(); }
+	catch (e) { startBtn.disabled = false; startBtn.textContent = 'Camera failed – retry'; console.error(e); }
+};
+
+// landmark maths (same ruler as vision.ui: wrist to middle knuckle)
+const d2 = (a, b, asp) => Math.hypot((a.x - b.x) * asp, a.y - b.y);
+function measure(lm, asp) {
+	const size = Math.max(d2(lm[0], lm[9], asp), 1e-6);
+	const gap = d2(lm[4], lm[8], asp) / size;
+	let reach = 0; for (const t of [8, 12, 16, 20]) reach += d2(lm[t], lm[0], asp) / size;
+	const open = clamp((reach / 4 - 1) / 0.7);
+	const up = [[8, 6], [12, 10], [16, 14], [20, 18]].map(([t, p]) => d2(lm[t], lm[0], asp) > d2(lm[p], lm[0], asp) * 1.1);
+	return { size, gap, open, up, nUp: up.filter(Boolean).length };
+}
+// camera 0..1 -> the whole browser window -> composition px
+const toScreen = p => [p.x * innerWidth, p.y * innerHeight];
+function toComp(p) {
+	const [sx, sy] = toScreen(p);
+	const c = player.canvas; if (!c) return [0, 0];
+	const r = c.getBoundingClientRect();
+	return [((sx - r.left) / r.width - 0.5) * W, (0.5 - (sy - r.top) / r.height) * H];
+}
+function compToScreen([x, y]) {
+	const r = player.canvas.getBoundingClientRect();
+	return [r.left + (x / W + 0.5) * r.width, r.top + (0.5 - y / H) * r.height];
+}
+
+// a gesture state that has to hold for HOLD seconds before it changes
+class Steady {
+	constructor(v, hold = HOLD) { this.v = v; this.c = v; this.t = 0; this.hold = hold; }
+	feed(raw, dt) {
+		if (raw === this.v) { this.c = raw; this.t = 0; return this.v; }
+		if (raw !== this.c) { this.c = raw; this.t = 0; }
+		this.t += dt; if (this.t >= this.hold) { this.v = raw; this.t = 0; }
+		return this.v;
+	}
+}
+const hands = {
+	left:  { seen: false, lm: null, m: null, pinch: new Steady(false), pose: new Steady('other') },
+	right: { seen: false, lm: null, m: null, pinch: new Steady(false), stop: new Steady(0) }
+};
+
+// mouse = left index finger when no left hand is in view
+let mouse = null, mouseT = 0;
+addEventListener('pointermove', e => {
+	const c = player.canvas; if (!c) return;
+	const r = c.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+	mouse = (u >= 0 && u <= 1 && v >= 0 && v <= 1) ? [(u - 0.5) * W, (0.5 - v) * H] : null;
+	mouseT = performance.now();
+});
+
+// ---------------------------------------------------------------------
+// Cavalry: write straight to the scene, only when a value changed
+// ---------------------------------------------------------------------
+const player = new cvweb.PLAYER({ scene: SCENE });
+window.cmdyPlayer = player;
+const sent = new Map();
+function put(layer, attr, value) {
+	const key = layer + '.' + attr, s = typeof value === 'object' ? JSON.stringify(value) : value;
+	if (sent.get(key) === s) return;
+	sent.set(key, s);
+	try { player.player.setAttribute(layer, attr, value); } catch (e) { console.error(key, e); }
+}
+const DARK = document.documentElement.classList.contains('dark');
+const grey = v => { const c = Math.round(clamp(v) * 255); return { r: c, g: c, b: c, a: 255 }; };
+const ink = v => grey(DARK ? 1 - v : v);       // Bold turns the line and anchor fill to the ground colour
+player.show('#player').then(() => {
+	document.getElementById('loading')?.remove();
+	put('noise#1', 'generator.timeScale', 0);  // the timeline loops every 250 frames, so time must not move the noise
+	if (DARK) {   // white on black: ground, anchor outlines and Bold bodies swap colour
+		put('compNode#1', 'backgroundColor', { r: 0, g: 0, b: 0, a: 255 });
+		for (const L of LETTERS) {
+			L.r.forEach(n => put('basicShape#' + n, 'stroke.strokeColor', grey(1)));
+			L.body.forEach(n => put('pointsToCurve#' + n, 'stroke.strokeColor', grey(1)));
+		}
+	}
+	requestAnimationFrame(frame);
+});
+
+// ---------------------------------------------------------------------
+// Overlay: hands drawn like Cmd+Y (joints = anchors, bones = paths)
+// ---------------------------------------------------------------------
+const ov = document.getElementById('overlay'), ctx = ov.getContext('2d');
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const COL = { left: '#ff4f00', right: '#2457ff' };
+
+// ---------------------------------------------------------------------
+// Per frame
+// ---------------------------------------------------------------------
+let wt = 0.5, wtV = 0, weightStop = 1, drift = MAX_DRIFT * 0.6, driftT = MAX_DRIFT * 0.6, mode = 'idle';
+// pull: A0,B0 = the pinched points in the resting layout, dA,dB = how far each has been dragged
+const pull = { on: false, A0: [0, 0], B0: [100, 0], dA: [0, 0], dB: [0, 0], vA: [0, 0], vB: [0, 0] };
+let nt = 0, last = performance.now();
+// where a resting point ends up: it follows a mix of both drags (by how far along the
+// finger line it lies), fully when it is near that line, less the further away it is
+function pullAt(x, y) {
+	const ux = pull.B0[0] - pull.A0[0], uy = pull.B0[1] - pull.A0[1], L2 = Math.max(ux * ux + uy * uy, 1);
+	const px = x - pull.A0[0], py = y - pull.A0[1];
+	const along = (px * ux + py * uy) / L2, t = clamp(along);
+	const d = Math.abs(px * uy - py * ux) / Math.sqrt(L2);
+	const w = d <= PULL_NEAR ? 1 : Math.exp(-(((d - PULL_NEAR) / PULL_FADE) ** 2));
+	return [x + w * lerp(pull.dA[0], pull.dB[0], t), y + w * lerp(pull.dA[1], pull.dB[1], t), along, w];
+}
+// laugh: everything falls
+const laugh = new Steady(false, LAUGH_HOLD);
+const fall = { on: false, t: 0, armed: true, show: 0 };
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function frame(now) {
+	const dt = Math.min(0.05, (now - last) / 1000); last = now;
+
+	// ----- read hands -----
+	const v = vis.video, asp = v && v.videoHeight ? v.videoWidth / v.videoHeight : 4 / 3;
+	const list = window.cmdyFakeHands || vis.hands || [];
+	for (const side of ['left', 'right']) {
+		const h = list.find(q => q.handedness === side), H_ = hands[side];
+		H_.seen = !!h; H_.lm = h ? h.landmarks : null; H_.m = h ? measure(h.landmarks, asp) : null;
+	}
+	const Lh = hands.left, Rh = hands.right;
+	const pinchOf = (H_, dt) => H_.pinch.feed(H_.m ? (H_.pinch.v ? H_.m.gap < 0.5 : H_.m.gap < 0.32) : false, dt);
+	const lPinch = pinchOf(Lh, dt), rPinch = pinchOf(Rh, dt);
+	const lPose = Lh.pose.feed(!Lh.m ? 'none' : (Lh.m.up[0] && !Lh.m.up[1] && !Lh.m.up[2] && !Lh.m.up[3]) ? 'point' : Lh.m.nUp === 0 ? 'fist' : Lh.m.nUp >= 3 ? 'open' : 'other', dt);
+	const both = lPinch && rPinch;
+	// any visible left hand that isn't pinching steers the cursor with its index tip
+	mode = both ? 'pull' : (Lh.lm && !lPinch) ? 'cursor' : (!Lh.seen && mouse && now - mouseT < 4000) ? 'mouse' : 'idle';
+
+	// ----- weight: right hand, three steps -----
+	if (Rh.m && !both && !lock.weight) {
+		const o = Rh.m.open, cur = Rh.stop.v;
+		const raw = cur === 0 ? (o > 0.4 ? 1 : 0) : cur === 2 ? (o < 0.6 ? 1 : 2) : (o < 0.26 ? 0 : o > 0.74 ? 2 : 1);
+		weightStop = Rh.stop.feed(raw, dt);
+	}
+	wtV += (K * 0.5 * (weightStop / 2 - wt) - DAMP * 0.8 * wtV) * dt; wt += wtV * dt;
+	const anch = clamp(wt * 2), bold = clamp((wt - 0.5) * 2);
+
+	// ----- two-hand pull (any direction) -----
+	const pl = Lh.lm ? toComp({ x: (Lh.lm[4].x + Lh.lm[8].x) / 2, y: (Lh.lm[4].y + Lh.lm[8].y) / 2 }) : null;
+	const pr = Rh.lm ? toComp({ x: (Rh.lm[4].x + Rh.lm[8].x) / 2, y: (Rh.lm[4].y + Rh.lm[8].y) / 2 }) : null;
+	if (both && pl && pr && !fall.on) {
+		if (!pull.on) {   // grab: the resting points under the fingers (undo any spring-back still running)
+			const qa = pullAt(...pl), qb = pullAt(...pr);
+			const A0 = [2 * pl[0] - qa[0], 2 * pl[1] - qa[1]], B0 = [2 * pr[0] - qb[0], 2 * pr[1] - qb[1]];
+			if (Math.hypot(B0[0] - A0[0], B0[1] - A0[1]) < 2 * U) B0[0] = A0[0] + 2 * U;
+			Object.assign(pull, { on: true, A0, B0, vA: [0, 0], vB: [0, 0] });
+		}
+		pull.dA = [pl[0] - pull.A0[0], pl[1] - pull.A0[1]];
+		pull.dB = [pr[0] - pull.B0[0], pr[1] - pull.B0[1]];
+	} else {
+		pull.on = false;   // released: spring back
+		for (const [d, v] of [[pull.dA, pull.vA], [pull.dB, pull.vB]]) for (const i of [0, 1]) {
+			v[i] += (-K * 0.6 * d[i] - DAMP * v[i]) * dt; d[i] += v[i] * dt;
+		}
+	}
+
+	// ----- laugh -----
+	const face = window.cmdyFakeFace || (vis.face && vis.face.blendshapes ? {
+		smile: ((vis.face.blendshapes.mouthSmileLeft || 0) + (vis.face.blendshapes.mouthSmileRight || 0)) / 2,
+		mouth: vis.face.blendshapes.jawOpen || 0 } : null);
+	const laughing = laugh.feed(!!face && face.smile > LAUGH_SMILE && face.mouth > LAUGH_MOUTH, dt);
+	if (!laughing) fall.armed = true;
+	if (laughing && fall.armed && !fall.on) {
+		fall.on = true; fall.t = 0; fall.armed = false;
+		for (const L of LETTERS) L.fall.forEach((f, j) => Object.assign(f, {
+			p: L.pos[j].slice(), v: [rnd(-650, 650), rnd(150, 750)], rot: 0, rv: rnd(-600, 600),
+			floor: -H / 2 + 3 * U + rnd(0, 2.2 * U), k: 0, kv: 0, delay: rnd(0, 0.8) }));
+	}
+
+	// ----- cursor -----
+	let cx = null, cy = null;
+	if (fall.on) mode = 'fallen';
+	else if (mode === 'cursor' && Lh.lm) [cx, cy] = toComp(Lh.lm[8]);
+	else if (mode === 'mouse') [cx, cy] = mouse;
+
+	// ----- drift: left fist stops it, open hand lets it move -----
+	if (!lock.drift && !both) { if (lPose === 'fist') driftT = 0; else if (lPose === 'open') driftT = MAX_DRIFT; }
+	drift += ((fall.on ? 0 : driftT) - drift) * Math.min(1, dt * 3);
+	put('noise#1', 'generator.minimum', r2(-drift));
+	put('noise#1', 'generator.maximum', r2(drift));
+	nt += dt * DRIFT_SPEED;                  // slide through the noise along a slowly turning path
+	put('noise#1', 'generator.noisePosition', [r2(nt), r2(30 * Math.sin(nt * 0.021))]);
+
+	// ----- layout: every anchor of every letter -----
+	const boxes = [];
+	LINES.forEach((ln, li) => {
+		const mid = ln.base + CAP / 2;
+		const letters = LETTERS.filter(L => L.line === li);
+		// letter springs (cursor)
+		let pen0 = -[...ln.word].reduce((a, c) => a + lerp(ADV[c], ADV_BOLD[c], bold), 0) * S / 2;
+		for (const L of letters) {
+			let tg = 0;
+			if (cx !== null) {
+				const x0 = pen0 + [...ln.word].slice(0, L.col).reduce((a, c) => a + lerp(ADV[c], ADV_BOLD[c], bold), 0) * S;
+				const [lx, ly] = pullAt(x0 + lerp(ADV[L.ch], ADV_BOLD[L.ch], bold) * S / 2, mid);
+				const dx = (cx - lx) / REACH_X, dy = (cy - ly) / REACH_Y;
+				tg = Math.exp(-(dx * dx + dy * dy));
+			}
+			L.v += (K * (tg - L.s) - DAMP * L.v) * dt; L.s += L.v * dt;
+		}
+		// widths with the cursor stretch, centred
+		const widths = [...ln.word].map((c, i) => {
+			const L = letters.find(q => q.col === i);
+			return lerp(ADV[c], ADV_BOLD[c], bold) * S * (1 + STRETCH * Math.max(0, L ? L.s : 0));
+		});
+		let pen = -widths.reduce((a, b) => a + b, 0) / 2;
+		[...ln.word].forEach((c, i) => {
+			const L = letters.find(q => q.col === i);
+			if (L) {
+				const f = widths[i] / (lerp(ADV[c], ADV_BOLD[c], bold) * S), gy = 1 + GROW * Math.max(0, L.s);
+				let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, held = false;
+				L.g.forEach(([gx, gyy], j) => {
+					const [x, y, along, w] = pullAt(pen + (SIDE + BOLD_SHIFT * bold + gx * UNIT) * S * f, mid + (ln.base + gyy * U - mid) * gy);
+					L.pos[j] = [x, y];
+					if (w > 0.6 && along > -0.05 && along < 1.05) held = true;
+					x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+				});
+				if (pull.on && held) boxes.push([x0, y0, x1, y1]);
+			}
+			pen += widths[i];
+		});
+	});
+
+	// ----- fallen: drop, bounce, lie there, then fly back one by one -----
+	if (fall.on) {
+		fall.t += dt;
+		let home = true;
+		for (const L of LETTERS) L.fall.forEach((f, j) => {
+			if (fall.t < LIE + f.delay) {
+				f.v[1] -= GRAVITY * dt; f.p[0] += f.v[0] * dt; f.p[1] += f.v[1] * dt; f.rot += f.rv * dt;
+				if (f.p[1] < f.floor) {
+					f.p[1] = f.floor;
+					if (f.v[1] < 0) { f.v[1] = Math.abs(f.v[1]) < 90 ? 0 : -f.v[1] * 0.42; f.v[0] *= 0.75; f.rv *= 0.6; }
+					f.v[0] *= 1 - Math.min(1, 3 * dt); f.rv *= 1 - Math.min(1, 4 * dt);
+				}
+				if (Math.abs(f.p[0]) > W / 2 - U) { f.p[0] = Math.sign(f.p[0]) * (W / 2 - U); f.v[0] *= -0.5; }
+				home = false;
+			} else {
+				f.kv += (K * 0.8 * (1 - f.k) - DAMP * 0.75 * f.kv) * dt; f.k += f.kv * dt;   // a little overshoot
+				if (Math.abs(1 - f.k) > 0.01 || Math.abs(f.kv) > 0.05) home = false;
+			}
+			L.pos[j] = [lerp(f.p[0], L.pos[j][0], f.k), lerp(f.p[1], L.pos[j][1], f.k)];
+		});
+		if (home) fall.on = false;
+	}
+	fall.show += ((fall.on ? 1 : 0) - fall.show) * Math.min(1, dt * (fall.on ? 10 : 1.5));
+
+	// ----- write to Cavalry -----
+	for (const L of LETTERS) {
+		L.g.forEach((_, j) => {
+			const [x, y] = L.pos[j];
+			const f = L.fall[j];
+			let see = 0;
+			if (cx !== null) { const d = Math.hypot(cx - x, cy - y) / SEE; see = Math.exp(-d * d); }
+			L.reveal[j] += (see - L.reveal[j]) * Math.min(1, dt * (see > L.reveal[j] ? 6 : 2.5));   // fade in fast, out slow
+			const r = 'basicShape#' + L.r[j];
+			put('math2#' + L.m[j], 'first', [r2(x), r2(y)]);
+			put(r, 'opacity', Math.round(100 * Math.max(anch, L.reveal[j], fall.show)));
+			put(r, 'rotation', [0, 0, fall.on ? r2(f.rot * (1 - f.k)) : 0]);
+			put(r, 'scale', [r2(1 + 0.35 * L.reveal[j] * (1 - anch)), r2(1 + 0.35 * L.reveal[j] * (1 - anch))]);
+			put(r, 'material.materialColor', ink(bold));
+			put(r, 'stroke.width', r2(BUMP * bold));
+		});
+		L.body.forEach(id => {
+			put('pointsToCurve#' + id, 'opacity', bold > 0.01 ? 100 : 0);
+			put('pointsToCurve#' + id, 'stroke.width', r2(BODY_W * bold));
+		});
+		L.ln.forEach(id => put('pointsToCurve#' + id, 'stroke.strokeColor', ink(bold)));
+	}
+
+	draw(cx, cy, pl, pr, lPinch, rPinch, both, boxes);
+	document.getElementById('hud').textContent =
+		`mode ${mode}\n` +
+		`left  ${Lh.seen ? lPose : '—'}${Lh.seen ? '  pinch ' + (lPinch ? 'on' : 'off') : ''}\n` +
+		`right ${Rh.seen ? 'open ' + Math.round(Rh.m.open * 100) + '%' : '—'}${Rh.seen ? '  pinch ' + (rPinch ? 'on' : 'off') : ''}\n` +
+		`face  ${face ? `smile ${Math.round(face.smile * 100)}%  mouth ${Math.round(face.mouth * 100)}%${laughing ? '  LAUGH' : ''}` : '—'}\n` +
+		`weight ${['Regular', 'Anchor', 'Bold'][weightStop]}   drift ${drift < MAX_DRIFT * 0.1 ? 'still' : 'moving'}`;
+	document.getElementById('lock').textContent = (lock.weight ? 'W  weight locked\n' : '') + (lock.drift ? 'D  drift locked' : '');
+	requestAnimationFrame(frame);
+}
+
+function draw(cx, cy, pl, pr, lPinch, rPinch, both, boxes) {
+	const dpr = devicePixelRatio || 1;
+	if (ov.width !== innerWidth * dpr || ov.height !== innerHeight * dpr) { ov.width = innerWidth * dpr; ov.height = innerHeight * dpr; }
+	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+	ctx.clearRect(0, 0, innerWidth, innerHeight);
+	if (!player.canvas) return;
+	for (const side of ['left', 'right']) {
+		const h = hands[side]; if (!h.lm) continue;
+		const pts = h.lm.map(toScreen);
+		ctx.strokeStyle = ctx.fillStyle = COL[side]; ctx.lineWidth = 1.5;
+		ctx.beginPath(); for (const [a, b] of BONES) { ctx.moveTo(...pts[a]); ctx.lineTo(...pts[b]); } ctx.stroke();
+		for (const [i, p] of pts.entries()) { const s = (i === 8 && side === 'left') ? 10 : 6; ctx.fillStyle = '#fff'; ctx.fillRect(p[0] - s / 2, p[1] - s / 2, s, s); ctx.strokeRect(p[0] - s / 2, p[1] - s / 2, s, s); }
+		const pin = side === 'left' ? lPinch : rPinch;
+		ctx.setLineDash(pin ? [] : [4, 4]); ctx.lineWidth = pin ? 3 : 1;
+		ctx.beginPath(); ctx.moveTo(...pts[4]); ctx.lineTo(...pts[8]); ctx.stroke(); ctx.setLineDash([]);
+		ctx.fillStyle = COL[side]; ctx.font = '600 14px ui-monospace, Menlo, monospace';
+		ctx.fillText(side === 'left' ? 'L' : 'R', pts[0][0] + 10, pts[0][1] + 18);
+	}
+	if (cx !== null) {   // cursor reach
+		const p = compToScreen([cx, cy]), r = player.canvas.getBoundingClientRect().width / W * SEE;
+		ctx.strokeStyle = COL.left; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+		ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+	}
+	for (const [x0, y0, x1, y1] of boxes) {   // grabbed letters get a selection box, like in Illustrator
+		const pad = 1.2 * U, p0 = compToScreen([x0 - pad, y1 + pad]), p1 = compToScreen([x1 + pad, y0 - pad]);
+		ctx.strokeStyle = COL.right; ctx.lineWidth = 1; ctx.strokeRect(p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]);
+		ctx.fillStyle = '#fff';
+		for (const [qx, qy] of [[p0[0], p0[1]], [p1[0], p0[1]], [p0[0], p1[1]], [p1[0], p1[1]]]) { ctx.fillRect(qx - 3, qy - 3, 6, 6); ctx.strokeRect(qx - 3, qy - 3, 6, 6); }
+	}
+	if (both && pl && pr) {   // the grab handles
+		const a = compToScreen(pl), b = compToScreen(pr);
+		const g = DARK ? '#fff' : '#000';
+		ctx.strokeStyle = g; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+		for (const p of [a, b]) { ctx.fillStyle = g; ctx.fillRect(p[0] - 7, p[1] - 7, 14, 14); }
+	}
+}
+}
+</script>
+</body>
+</html>

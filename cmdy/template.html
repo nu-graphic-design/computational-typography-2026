@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMDY, a typeface by Bolin Wen</title>
+<meta name="description" content="CMDY is a display typeface drawn like a selected path in Illustrator's outline view: monoline strokes on an 8-unit grid with every anchor point visible. Regular, Anchor and Bold, free under the SIL Open Font License.">
+<link rel="preload" href="fonts/CMDY-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/CMDY-Anchor.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="menubar" aria-label="Sections">
+    <a class="wordmark" href="#top" aria-label="CMDY, back to top">CMDY</a>
+    <ul>
+      <li><a href="#interactive">Interactive</a></li>
+      <li><a href="#tester">Type tester</a></li>
+      <li><a href="#specimen">Specimen</a></li>
+    </ul>
+    <a class="fontlink" href="CMDY.zip" download>Download CMDY</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <h1 class="sr-only">CMDY</h1>
+    <svg class="artwork" id="artwork" viewBox="-90 -860 2762 1050" role="img" aria-label="The word CMDY drawn as outlines. Move the pointer over it to see its anchor points and construction grid.">
+      <defs>
+        <radialGradient id="lens-fade">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset=".55" stop-color="#fff"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="lens" maskUnits="userSpaceOnUse" x="-90" y="-860" width="2762" height="1050">
+          <circle id="lens-circle" cx="-2000" cy="-350" r="420" fill="url(#lens-fade)"/>
+        </mask>
+      </defs>
+      <g class="guides">
+        <line x1="-90" x2="2672" y1="0" y2="0"/>
+        <line x1="-90" x2="2672" y1="-700" y2="-700"/>
+      </g>
+      <g class="outline-view">
+        <g class="grid" id="grid" mask="url(#lens)"></g>
+        <text class="t-regular" x="0" y="0">CMDY</text>
+        <text class="t-anchor" x="0" y="0" mask="url(#lens)">CMDY</text>
+      </g>
+      <g class="preview-view">
+        <text class="t-bold" x="1291" y="-60" text-anchor="middle" font-size="793">CMDY</text>
+      </g>
+    </svg>
+
+    <div class="statusbar">
+      <button class="view-toggle" id="view-toggle" type="button" aria-pressed="false">
+        <span class="view-name">Outline</span><kbd>Y</kbd>
+      </button>
+      <p class="readout" id="readout" aria-live="off">Move the pointer over the letters</p>
+      <p class="blurb">A display typeface in Regular, Anchor and Bold. Free under the SIL Open Font License.</p>
+    </div>
+  </header>
+
+  <section class="block" id="interactive">
+    <h2 class="block-title">Try it with your hands</h2>
+    <p class="lede">CMD Y OUTLINE, rebuilt as 62 anchor points in Cavalry and played live in the browser. Turn on your camera and the letters follow your hands.</p>
+    <div class="selected-frame">
+      <iframe src="interactive/index.html?theme=dark" allow="camera" title="CMDY interactive: hand-controlled letters"></iframe>
+      <span class="handle" aria-hidden="true"></span><span class="handle" aria-hidden="true"></span><span class="handle" aria-hidden="true"></span><span class="handle" aria-hidden="true"></span>
+    </div>
+    <dl class="gestures">
+      <div><dt>Both hands</dt><dd>Pinch and pull to stretch the letters in any direction</dd></div>
+      <div><dt>Left index finger</dt><dd>Point to widen a letter and bring up its anchors</dd></div>
+      <div><dt>Left hand</dt><dd>Make a fist to stop the drift, open it to let the points float</dd></div>
+      <div><dt>Right hand</dt><dd>Closed, half open or open for Regular, Anchor or Bold</dd></div>
+      <div><dt>Laugh</dt><dd>Every anchor falls to the floor, then flies back</dd></div>
+    </dl>
+    <p class="aside">Click Start camera and allow access. W and D lock the weight and the drift. <a href="interactive/index.html?theme=dark" target="_blank" rel="noopener">Open full screen</a></p>
+  </section>
+
+  <section class="block" id="tester">
+    <h2 class="block-title">Type tester</h2>
+    <div class="tester-controls" role="group" aria-label="Type tester settings">
+      <div class="segmented" role="radiogroup" aria-label="Style">
+        <button type="button" role="radio" aria-checked="false" data-style="regular">Regular</button>
+        <button type="button" role="radio" aria-checked="true" data-style="anchor">Anchor</button>
+        <button type="button" role="radio" aria-checked="false" data-style="bold">Bold</button>
+      </div>
+      <label class="size">
+        <span>Size</span>
+        <input type="range" id="tester-size" min="24" max="240" step="4" value="120">
+        <output id="tester-size-out" for="tester-size">120 px</output>
+      </label>
+    </div>
+    <div class="tester-text style-anchor" id="tester-text" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Type to try CMDY">Every point stays editable</div>
+    <p class="aside">Letters only: A to Z and a to z.</p>
+  </section>
+
+  <section class="block" id="specimen">
+    <h2 class="block-title">Motion and specimen</h2>
+    <p class="lede">A motion study, then the twelve specimen sheets. Select a sheet to see it larger.</p>
+  </section>
+
+  <main class="sheets">
+    <!-- Media tags are inserted here by the process-media skill. -->
+  </main>
+
+  <footer class="colophon">
+    <p>CMDY by Bolin Wen, 2026. Free to use, share and modify under the <a href="OFL.txt">SIL Open Font License 1.1</a>.</p>
+    <a class="fontlink" href="CMDY.zip" download>Download CMDY</a>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Specimen sheet">
+    <img id="lightbox-img" alt="">
+    <button type="button" class="lightbox-close" id="lightbox-close">Close</button>
+  </dialog>
+
+  <script src="js/site.js"></script>
+</body>
+</html>
