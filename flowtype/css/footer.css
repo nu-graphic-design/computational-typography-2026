@@ -1,0 +1,22 @@
+/* Shared site footer */
+.footer {
+    box-sizing: border-box;
+    max-width: none;
+    margin: 0;
+    padding: 24px 120px;
+    background: #f8f9fa;
+    color: #181818;
+    font-family: "Hanken Grotesk", sans-serif;
+    font-size: 16px;
+    line-height: normal;
+}
+
+.footer p {
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+    .footer {
+        padding: 24px 16px;
+    }
+}
